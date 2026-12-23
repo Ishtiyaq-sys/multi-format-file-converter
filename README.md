@@ -1,6 +1,16 @@
-# Universal File Compression Suite
+# Multi-Format File Converter
 
-A FastAPI-based web application for compressing and converting files between multiple formats. Supports images, documents, archives, audio, and video files.
+**A FastAPI web app and API for converting and compressing images, documents, archives, audio and video in one place.**
+
+Drop files into the browser UI (or call the REST API) to change formats, resize or compress images, merge PDFs and transcode media. Pillow handles images, FFmpeg handles audio and video, and Pandoc / python-docx handle documents.
+
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.104-009688?logo=fastapi&logoColor=white)
+![FFmpeg](https://img.shields.io/badge/media-FFmpeg-007808?logo=ffmpeg&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-pytest-0A9EDC?logo=pytest&logoColor=white)
+![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
+
+<!-- TODO: add a screenshot of the web UI here, e.g. ![Web UI](docs/screenshot.png) -->
 
 ## Features
 
@@ -44,8 +54,8 @@ A FastAPI-based web application for compressing and converting files between mul
 ### 1. Clone the repository
 
 ```bash
-git clone <repository-url>
-cd DocFormatting
+git clone https://github.com/Ishtiyaq-sys/multi-format-file-converter.git
+cd multi-format-file-converter
 ```
 
 ### 2. Create and activate a virtual environment
@@ -124,14 +134,12 @@ LOG_LEVEL=DEBUG
 
 ## Running the Application
 
-### Option 1: Using the provided script
+### Option 1: Using the provided scripts
 
 ```bash
-# Start server
-./start-server.sh
-
-# Stop server
-./stop-server.sh
+./run.sh            # creates the venv, installs requirements and starts with auto-reload
+./start-server.sh   # or: start in the background and open the browser
+./stop-server.sh    # stop the background server
 ```
 
 ### Option 2: Direct execution
@@ -165,8 +173,7 @@ uvicorn main:app --host 127.0.0.1 --port 8000 --reload
 - `GET /api/stats` - Get server statistics
 - `GET /api/status` - Get service status and capabilities
 - `GET /api/files/{filename}` - Get file information
-- `DELETE /api/files/{filename}` - Delete a file
-- `POST /api/cleanup` - Clean up old files
+- `POST /api/cleanup?days=7` - Delete processed files older than `days` (no authentication, so keep the server on localhost)
 - `GET /downloads/{filename}` - Download a processed file
 
 ### Conversion Endpoints
@@ -197,21 +204,40 @@ uvicorn main:app --host 127.0.0.1 --port 8000 --reload
 - Large files are processed in memory chunks, but very large files may still use significant memory
 - Some format conversions may not be available depending on installed dependencies
 
+## Running the tests
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest -q
+```
+
+## Deployment
+
+See [DEPLOYMENT.md](./DEPLOYMENT.md) for running behind systemd, Nginx or Docker.
+
 ## Project Structure
 
 ```
-DocFormatting/
-├── main.py              # Main FastAPI application
-├── file_utils.py        # Utility functions for file operations
-├── converters.py        # Converter classes (legacy, not used in main.py)
-├── index.html          # Web interface
-├── requirements.txt    # Python dependencies
-├── README.md          # This file
-├── start-server.sh    # Server startup script
-├── stop-server.sh     # Server shutdown script
-├── uploads/           # Upload directory (created automatically)
-├── downloads/         # Download directory (created automatically)
-├── temp/              # Temporary files (created automatically)
-└── logs/              # Log files (created automatically)
+multi-format-file-converter/
+├── main.py               FastAPI app: routes, validation, rate limiting, conversions
+├── file_utils.py         filename sanitising, MIME and size helpers
+├── converters.py         older converter classes (not used by main.py)
+├── index.html            web interface
+├── tests/                pytest tests for the API and helpers
+├── requirements.txt      runtime dependencies
+├── requirements-dev.txt  test dependencies
+├── run.sh                set up and run in the foreground
+├── start-server.sh       run in the background
+├── stop-server.sh
+└── DEPLOYMENT.md
 ```
 
+`uploads/`, `downloads/`, `temp/` and `logs/` are created on first run and are git-ignored.
+
+## License
+
+[MIT](./LICENSE)
+
+## Author
+
+**Ishtiyaq Ansari** · [GitHub](https://github.com/Ishtiyaq-sys)

@@ -1,26 +1,28 @@
 #!/bin/bash
+# Start the server in the background; stop it with ./stop-server.sh
 
-# File Compression Suite Startup Script
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR" || exit 1
 
-# Navigate to project directory
-cd ~/DocFormatting
+if [ ! -d venv ]; then
+    echo "No venv found. Run ./run.sh once first, or create one with: python3 -m venv venv && pip install -r requirements.txt"
+    exit 1
+fi
 
-# Activate virtual environment
+# shellcheck disable=SC1091
 source venv/bin/activate
 
-# Start the server in background
-echo "🚀 Starting File Compression Suite..."
+echo "Starting the file converter on http://127.0.0.1:8000 ..."
 uvicorn main:app --host 127.0.0.1 --port 8000 > /tmp/compression-server.log 2>&1 &
 
 SERVER_PID=$!
-echo $SERVER_PID > /tmp/compression-server.pid
+echo "$SERVER_PID" > /tmp/compression-server.pid
 
-# Wait for server to start
 sleep 3
+if command -v xdg-open >/dev/null 2>&1; then
+    xdg-open http://127.0.0.1:8000 >/dev/null 2>&1 || true
+elif command -v open >/dev/null 2>&1; then
+    open http://127.0.0.1:8000
+fi
 
-# Open in browser
-echo "🌐 Opening browser..."
-xdg-open http://127.0.0.1:8000
-
-# Keep script running
-wait $SERVER_PID
+wait "$SERVER_PID"

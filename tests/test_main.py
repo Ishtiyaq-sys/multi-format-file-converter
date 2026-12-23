@@ -82,12 +82,12 @@ def test_compress_invalid_quality():
 
 
 def test_rate_limiting():
-    """Test rate limiting (may need adjustment based on rate limit settings)"""
-    # Make multiple requests quickly
-    responses = [client.get("/api/health") for _ in range(70)]
-    # Should eventually hit rate limit (if rate limit is 60/minute)
-    # Note: This test may be flaky depending on rate limit implementation
-    status_codes = [r.status_code for r in responses]
-    # At least most should succeed (first 60)
-    assert all(code == 200 for code in status_codes[:60])
+    """The first N requests in a window succeed and the next one is rejected with 429."""
+    from main import rate_limiter
+    rate_limiter.requests.clear()  # earlier tests share the same client IP
+    limit = rate_limiter.max_requests
+    status_codes = [client.get("/api/health").status_code for _ in range(limit + 5)]
+    assert all(code == 200 for code in status_codes[:limit])
+    assert 429 in status_codes[limit:]
+    rate_limiter.requests.clear()
 

@@ -24,9 +24,6 @@ py7zr>=0.20.8
 # - Pandoc: Optional for advanced document conversion
 #   Install: apt-get install pandoc (Ubuntu/Debian) or brew install pandoc (macOS)
 
-# PDF Processing (Optional - for PDF merge operations)
-pypdf>=3.17.0
-
 # Optional dependencies (commented out - uncomment if needed)
 # python-pptx>=0.6.21          # For PowerPoint support
 # openpyxl>=3.11.0             # For Excel support
