@@ -33,9 +33,9 @@
    [Service]
    Type=simple
    User=www-data
-   WorkingDirectory=/path/to/DocFormatting
-   Environment="PATH=/path/to/DocFormatting/venv/bin"
-   ExecStart=/path/to/DocFormatting/venv/bin/uvicorn main:app --host 0.0.0.0 --port 8000
+   WorkingDirectory=/path/to/multi-format-file-converter
+   Environment="PATH=/path/to/multi-format-file-converter/venv/bin"
+   ExecStart=/path/to/multi-format-file-converter/venv/bin/uvicorn main:app --host 0.0.0.0 --port 8000
    Restart=always
 
    [Install]

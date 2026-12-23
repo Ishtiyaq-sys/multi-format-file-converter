@@ -31,7 +31,8 @@ def test_get_file_type():
 def test_safe_filename():
     """Test filename sanitization"""
     assert safe_filename('test.txt') == 'test.txt'
-    assert safe_filename('../../../etc/passwd') == 'etc_passwd'
+    # Path components are dropped entirely, so traversal can't escape the folder
+    assert safe_filename('../../../etc/passwd') == 'passwd'
     assert safe_filename('file<>:"|?*.txt') == 'file_______.txt'
     assert safe_filename('normal_file-name.txt') == 'normal_file-name.txt'
     # Test long filenames
